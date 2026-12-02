@@ -28,16 +28,16 @@ Eksplorasi permukaan planet modern seperti misi NASA *Perseverance* dan *Ingenui
 
 ## Implementation
 
-### 1. Struktur Source Code (`Firmware/`)
+### 1. Struktur Source Code Modular (`Firmware/`)
 
-| Path | Deskripsi |
+| Path | Modul & Deskripsi |
 | :--- | :--- |
-| `Firmware/Shared/MissionProtocol.h` | Protokol bersama: `MissionState`, struct biner ESP-NOW (`RoverToDronePacket` / `DroneToRoverPacket`) + checksum XOR, konstanta UART ASCII, serta helper LEDC & ESP-NOW kompatibel Arduino-ESP32 Core v2/v3. |
-| `Firmware/Rover_ESP32_1_Drive_Blynk/Rover_ESP32_1_Drive_Blynk.ino` | Kendali 6WD `L298N` (`300 Hz`), 4-Corner Steering `SG90` (Straight, Ackermann, Point-Turn `±42°`, Landing Lock, clamp `±45°`), Pan/Tilt Mastcam-Z, Blynk RC (`V0–V11`), `xMissionMutex`, dan UART2 ke ESP32 #2. |
-| `Firmware/Rover_ESP32_2_IR_Homing/Rover_ESP32_2_IR_Homing.ino` | `4×` fotodioda IR 940 nm pada `ADC1` (`GPIO 34,35,36,39`), sampling `4 kHz` + filter Goertzel `1 kHz`, kalibrasi center `10 s` (NVS), Face-to-Face PD virtual braking, `xDroneCmdQueue`, Touchdown Hardware ISR (`GPIO 25`), ESP-NOW & UART2. |
-| `Firmware/Drone_ESP32_C3_FCU/Drone_ESP32_C3_FCU.ino` | FCU otonom `ESP32-C3` single-core: `MPU6050` `250 Hz` + Quad-X mixer `38 kHz` (`GPIO 3–6`), `VL53L0X` shared I²C + `g_i2cMutex` + S-curve altitude PID (re-reference dek `14 cm`, ground-effect freeze `< 15 cm`, disarm `≤ 4 cm`), IR beacon `1 kHz` (`GPIO 10`), monitor `V_bat` (`GPIO 0`), dan Software Timer Watchdog `500 ms`. |
-| `Firmware/Rover_ESP32_CAM_Mastcam/Rover_ESP32_CAM_Mastcam.ino` | Server live video MJPEG `AI-Thinker ESP32-CAM` (`:81/stream`, flash LED `GPIO 4`, FreeRTOS heartbeat LED `GPIO 33`). |
-| `Firmware/Bench_Tests/` | Utilitas kalibrasi & pengujian bench: `IR_Calibration_Test.ino` (cek ambient `< 1800` & kalibrasi center NVS) dan `Rover_Motor_Servo_Test.ino` (uji 6WD, trim 4WS, Pan/Tilt Mastcam). |
+| `Firmware/Shared/` | `MissionProtocol.h` — Protokol bersama: `MissionState`, struct biner ESP-NOW (`RoverToDronePacket` / `DroneToRoverPacket`) + checksum XOR, konstanta UART ASCII, serta helper LEDC & ESP-NOW kompatibel Arduino-ESP32 Core v2/v3. |
+| `Firmware/Rover_ESP32_1_Drive_Blynk/` | `RoverDriveConfig.h`, `MotorSteeringControl.h`, `UartMissionBridge.h`, `Rover_ESP32_1_Drive_Blynk.ino` — Kendali 6WD `L298N` (`300 Hz`), 4-Corner Steering `SG90` (Straight, Ackermann, Point-Turn `±42°`, Landing Lock, clamp `±45°`), Pan/Tilt Mastcam-Z, Blynk RC (`V0–V11`), `xMissionMutex`, dan UART2 ke ESP32 #2. |
+| `Firmware/Rover_ESP32_2_IR_Homing/` | `IrGoertzelSensor.h`, `PdHomingController.h`, `TouchdownAndEspNow.h`, `Rover_ESP32_2_IR_Homing.ino` — `4×` fotodioda IR 940 nm pada `ADC1` (`GPIO 34,35,36,39`), sampling `4 kHz` + filter Goertzel `1 kHz`, kalibrasi center `10 s` (NVS), Face-to-Face PD virtual braking, `xDroneCmdQueue`, Touchdown Hardware ISR (`GPIO 25`), ESP-NOW & UART2. |
+| `Firmware/Drone_ESP32_C3_FCU/` | `DroneConfigAndState.h`, `ImuMpu6050Driver.h`, `AltitudeTofController.h`, `Drone_ESP32_C3_FCU.ino` — FCU otonom `ESP32-C3` single-core: `MPU6050` `250 Hz` + Quad-X mixer `38 kHz` (`GPIO 3–6`), `VL53L0X` shared I²C + `g_i2cMutex` + S-curve altitude PID (re-reference dek `14 cm`, ground-effect freeze `< 15 cm`, disarm `≤ 4 cm`), IR beacon `1 kHz` (`GPIO 10`), monitor `V_bat` (`GPIO 0`), dan Software Timer Watchdog `500 ms`. |
+| `Firmware/Rover_ESP32_CAM_Mastcam/` | `CamPinConfig.h`, `MjpegHttpServer.h`, `Rover_ESP32_CAM_Mastcam.ino` — Server live video MJPEG `AI-Thinker ESP32-CAM` (`:81/stream`, flash LED `GPIO 4`, FreeRTOS heartbeat LED `GPIO 33`). |
+| `Firmware/Bench_Tests/` | `IR_Calibration_Test.ino` (cek ambient `< 1800` & kalibrasi center NVS) dan `Rover_Motor_Servo_Test.ino` (uji 6WD, trim 4WS, Pan/Tilt Mastcam). |
 
 ### 2. Ringkasan Pinout & Kelistrikan
 - **Power Tree Rover:** `2S 18650 (7.4 V)` → 3 cabang terpisah (`L298N` langsung, `LM2596 #1` `5.00 V` untuk `6× SG90`, `LM2596 #2` `5.00 V` untuk `2× ESP32` + `ESP32-CAM`) dengan **common GND**.
