@@ -1,0 +1,28 @@
+# Dokumen internal, arsip, materi praktikum, dan catatan kerja lokal (tidak ikut di-push)
+CONTEXT.md
+PROJECT_MASTER.md
+rover_design.md
+landing_mechanism.md
+Ketentuan Proyek Akhir IoT 2026.docx
+Firmware/ORCHESTRATOR_SPEC.md
+Firmware/VALIDATOR_REPORT.md
+Firmware/GIT_WORKFLOW_4_MEMBERS.md
+Archive/
+Materials and assignment/
+Rules/
+Drone/
+CAD/
+
+# Artefak build & IDE
+.pio/
+.vscode/
+*.o
+*.elf
+*.bin
+*.hex
+*.map
+*.rar
+*.zip
+__pycache__/
+.DS_Store
+Thumbs.db
