@@ -11,7 +11,7 @@ Archive/
 Materials and assignment/
 Rules/
 Drone/
-CAD/
+# CAD/ (unignored so CAD/MarsRover_Rev3.f3d can be tracked)
 
 # Artefak build & IDE
 .pio/
